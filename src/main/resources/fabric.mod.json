@@ -2,15 +2,11 @@
 	"schemaVersion": 1,
 	"id": "storager",
 	"version": "${version}",
-	"name": "storager",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"name": "Storager",
+	"description": "Adds data-driven custom chests!",
 	"authors": [
-		"Me!"
+		"NJonathanJiang"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
 	"license": "MIT",
 	"icon": "assets/storager/icon.png",
 	"environment": "*",
