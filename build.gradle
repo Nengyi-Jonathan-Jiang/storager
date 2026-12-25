@@ -5,6 +5,8 @@ plugins {
 loom {
 	splitEnvironmentSourceSets()
 
+	accessWidenerPath = file("src/main/resources/storager.accesswidener")
+
 	mods {
 		"storager" {
 			sourceSet sourceSets.main

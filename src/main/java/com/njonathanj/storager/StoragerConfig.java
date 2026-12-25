@@ -9,16 +9,44 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import org.jspecify.annotations.NonNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
-public record StoragerConfig(CustomStorageType... materials) {
+public class StoragerConfig {
+    private StoragerConfig() { }
+
+    public record StoragerBlockConfig(
+        Identifier id,
+        StoragerType type,
+        int numRows,
+        Block base,
+        Optional<String> defaultTranslation
+    ) {
+        public String itemTranslationKey() {
+            return id.toLanguageKey("item");
+        }
+
+        public String blockTranslationKey() {
+            return id.toLanguageKey("block");
+        }
+
+        public String containerTranslationKey() {
+            return id.toLanguageKey("container");
+        }
+
+        public String doubleContainerTranslationKey() {
+            return id.withSuffix("_double").toLanguageKey("container");
+        }
+    }
+
     private static final Path CONFIG_PATH = FabricLoader
         .getInstance()
         .getConfigDir()
@@ -26,49 +54,44 @@ public record StoragerConfig(CustomStorageType... materials) {
 
     private static final String defaultConfig = """
         {
-          copper_chest: {        // Block/Item id (will create "storager:copper_chest")
-            additionalRows: 1,   // Extra storage rows per block
-            hasChest:       true, // Optional (default true) -- generates chest
-            hasBarrel:      true, // Optional (default true) -- generates barrel
-            hasMiniBarrel:  true, // Optional (default false) -- generates mini-barrel
-            base: "minecraft:copper_block"  // Optional -- to inherit hardness, etc.
+          // ID prefix for the generated blocks/items
+          copper: {
+            // Number of extra storage rows per block. May not be negative
+            additionalRows: 1,
+            // If present, generates a _chest with this name
+            chest: "Copper Reinforced Chest",
+            // If present, generates a _barrel with this name
+            barrel: "Copper Reinforced Barrel",
+            // If present, generates a _mini_barrel with this name
+            miniBarrel: "Copper Reinforced Mini Barrel",
+            // If present, inherits hardness, etc. properties from this vanilla block
+            base: "minecraft:copper_block"
           },
-          iron_chest: {
+          iron: {
             additionalRows: 2,
-            hasChest: true,
-            hasBarrel: true,
-            hasMiniBarrel: true,
+            chest: "Iron Reinforced Chest",
+            barrel: "Iron Reinforced Barrel",
+            miniBarrel: "Iron Reinforced Mini Barrel",
             base: "minecraft:iron_block"
           },
-          gold_chest: {
+          gold: {
             additionalRows: 3,
-            hasChest: true,
-            hasBarrel: true,
-            hasMiniBarrel: true,
+            chest: "Gold Reinforced Chest",
+            barrel: "Gold Reinforced Barrel",
+            miniBarrel: "Gold Reinforced Mini Barrel",
             base: "minecraft:gold_block"
           },
-          diamond_chest: {
+          diamond: {
             additionalRows: 6,
-            hasChest: true,
-            hasBarrel: true,
-            hasMiniBarrel: true,
+            chest: "Diamond Reinforced Chest",
+            barrel: "Diamond Reinforced Barrel",
+            miniBarrel: "Diamond Reinforced Mini Barrel",
             base: "minecraft:diamond_block"
           }
         }
         """;
 
-    private static final Gson gson = new GsonBuilder().setStrictness(Strictness.LENIENT).create();
-
-    public record CustomStorageType(
-        Identifier id,
-        int additionalRows,
-        boolean hasChest,
-        boolean hasBarrel,
-        boolean hasMiniBarrel,
-        Block base
-    ) {}
-
-    public static StoragerConfig readFromConfigFile() {
+    public static StoragerBlockConfig[] readFromConfigFile() {
         String json;
         try {
             if (Files.exists(CONFIG_PATH)) json = Files.readString(CONFIG_PATH);
@@ -80,45 +103,61 @@ public record StoragerConfig(CustomStorageType... materials) {
         return parseStoragerConfigJSON(json);
     }
 
-    private record JSONStoragerMaterial(
-        int additionalRows, Boolean hasChest, Boolean hasBarrel, Boolean hasMiniBarrel, String base
-    ) {}
-
-    private static @NonNull StoragerConfig parseStoragerConfigJSON(String jsonString) {
-        Type jsonType = new TypeToken<Map<String, JSONStoragerMaterial>>() {}.getType();
+    private static StoragerBlockConfig[] parseStoragerConfigJSON(String jsonString) {
+        Type jsonType = new TypeToken<Map<String, JSONStoragerMaterial>>() { }.getType();
         Map<String, JSONStoragerMaterial> parsed = gson.fromJson(jsonString, jsonType);
 
-        CustomStorageType[] materials = new CustomStorageType[parsed.size()];
-        int i = 0;
-        for (Map.Entry<String, JSONStoragerMaterial> entry : parsed.entrySet()) {
-            String prefix = entry.getKey();
-            JSONStoragerMaterial json = entry.getValue();
-
+        List<StoragerBlockConfig> res = new ArrayList<>();
+        parsed.forEach((idPrefix, json) -> {
             Identifier baseID = json.base == null
                 ? BuiltInRegistries.BLOCK.getKey(Blocks.CHEST)
                 : Identifier.parse(json.base);
-
-            String namespace = baseID.getNamespace();
-            if (!namespace.equals(Identifier.DEFAULT_NAMESPACE)) {
+            if (!baseID.getNamespace().equals(Identifier.DEFAULT_NAMESPACE))
                 throw new RuntimeException("Base block must a vanilla block");
-            }
-
             Block base = BuiltInRegistries.BLOCK.getValue(baseID);
 
-            materials[i++] = new CustomStorageType(
-                Storager.id(prefix),
-                json.additionalRows,
-                unwrapBoolean(json.hasChest, true),
-                unwrapBoolean(json.hasBarrel, true),
-                unwrapBoolean(json.hasMiniBarrel, false),
-                base
-            );
-        }
+            int rows = 3 + json.additionalRows;
 
-        return new StoragerConfig(materials);
+            Optional
+                .ofNullable(json.chest)
+                .map(s -> makeBlockConfig(idPrefix, StoragerType.CHEST, rows, base, s))
+                .ifPresent(res::addLast);
+
+            Optional
+                .ofNullable(json.barrel)
+                .map(s -> makeBlockConfig(idPrefix, StoragerType.BARREL, rows, base, s))
+                .ifPresent(res::addLast);
+
+            Optional
+                .ofNullable(json.miniBarrel)
+                .map(s -> makeBlockConfig(idPrefix, StoragerType.MINI_BARREL, rows, base, s))
+                .ifPresent(res::addLast);
+        });
+
+        return res.toArray(StoragerBlockConfig[]::new);
     }
 
-    private static boolean unwrapBoolean(Boolean value, boolean defaultValue) {
-        return value == null ? defaultValue : value;
+    private record JSONStoragerMaterial(
+        int additionalRows, String chest, String barrel, String miniBarrel, String base
+    ) { }
+
+    private static final Gson gson = new GsonBuilder().setStrictness(Strictness.LENIENT).create();
+
+    private static StoragerBlockConfig makeBlockConfig(
+        String idPrefix,
+        StoragerType type,
+        int numContainerRows,
+        Block base,
+        String translation
+    ) {
+        return new StoragerBlockConfig(
+            Storager.id(idPrefix + "_" + type.suffix),
+            type,
+            numContainerRows,
+            base,
+            translation.isEmpty() ? Optional.empty() : Optional.of(translation)
+        );
     }
+
+
 }

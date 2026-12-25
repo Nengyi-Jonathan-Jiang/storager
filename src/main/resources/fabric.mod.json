@@ -1,34 +1,35 @@
 {
-	"schemaVersion": 1,
-	"id": "storager",
-	"version": "${version}",
-	"name": "Storager",
-	"description": "Adds data-driven custom chests!",
-	"authors": [
-		"NJonathanJiang"
-	],
-	"license": "MIT",
-	"icon": "assets/storager/icon.png",
-	"environment": "*",
-	"entrypoints": {
-		"main": [
-			"com.njonathanj.storager.Storager"
-		],
-		"client": [
-			"com.njonathanj.storager.client.StoragerClient"
-		]
-	},
-	"mixins": [
-		"storager.mixins.json",
-		{
-			"config": "storager.client.mixins.json",
-			"environment": "client"
-		}
-	],
-	"depends": {
-		"fabricloader": ">=0.20.1",
-		"minecraft": "~26.3",
-		"java": ">=25",
-		"fabric-api": "*"
-	}
+  "schemaVersion": 1,
+  "id": "storager",
+  "version": "${version}",
+  "name": "Storager",
+  "description": "Adds data-driven custom chests!",
+  "authors": [
+    "NJonathanJiang"
+  ],
+  "license": "MIT",
+  "icon": "assets/storager/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.njonathanj.storager.Storager"
+    ],
+    "client": [
+      "com.njonathanj.storager.client.StoragerClient"
+    ]
+  },
+  "mixins": [
+    "storager.mixins.json",
+    {
+      "config": "storager.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "accessWidener": "storager.accesswidener",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
 }
