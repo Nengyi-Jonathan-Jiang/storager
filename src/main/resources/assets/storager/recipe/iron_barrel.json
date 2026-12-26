@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:iron_barrel"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "...",
+    "#C#",
+    "..."
+  ],
+  "key": {
+    ".": "minecraft:iron_nugget",
+    "#": "minecraft:iron_ingot",
+    "C": "minecraft:barrel"
+  },
+  "result": {
+    "id": "storager:iron_barrel",
+    "count": 1
+  }
+}

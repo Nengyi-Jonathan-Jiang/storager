@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:copper_mini_barrel"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:copper_nugget",
+    "minecraft:copper_nugget",
+    "minecraft:barrel"
+  ],
+  "result": {
+    "id": "storager:copper_mini_barrel",
+    "count": 2
+  }
+}

@@ -1,0 +1,2 @@
+minecraft:copper_nugget
+minecraft:copper_ingot

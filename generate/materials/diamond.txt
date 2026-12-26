@@ -1,0 +1,2 @@
+#c:glass_blocks
+minecraft:diamond

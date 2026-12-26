@@ -1,0 +1,21 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:redstone_mini_barrel"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:redstone_dust",
+    "minecraft:redstone_dust",
+    "minecraft:barrel"
+  ],
+  "result": {
+    "id": "storager:redstone_mini_barrel",
+    "count": 2
+  }
+}

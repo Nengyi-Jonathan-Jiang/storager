@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:copper_chest"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "...",
+    "#C#",
+    "..."
+  ],
+  "key": {
+    ".": "minecraft:copper_nugget",
+    "#": "minecraft:copper_ingot",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "storager:copper_chest",
+    "count": 1
+  }
+}

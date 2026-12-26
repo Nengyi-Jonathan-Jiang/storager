@@ -4,7 +4,6 @@ import com.njonathanj.storager.Storager;
 import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -52,15 +51,15 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     protected void init() {
         super.init();
 
-        prevPageButton = addRenderableWidget(new ImageButton(
-            leftPos + 125, topPos + inventoryLabelY - 2, 11, 11, new WidgetSprites(
+        prevPageButton = addRenderableWidget(new HoverImageButton(
+            leftPos + 151, topPos + inventoryLabelY - 2, 9, 11, new WidgetSprites(
             Storager.id("page/prev"),
             Storager.id("page/prev_disabled"),
             Storager.id("page/prev_focused")
         ), _ -> setPage(page - 1), Component.literal("Previous page")
         ));
-        nextPageButton = addRenderableWidget(new ImageButton(
-            leftPos + 158, topPos + inventoryLabelY - 2, 11, 11, new WidgetSprites(
+        nextPageButton = addRenderableWidget(new HoverImageButton(
+            leftPos + 160, topPos + inventoryLabelY - 2, 9, 11, new WidgetSprites(
             Storager.id("page/next"),
             Storager.id("page/next_disabled"),
             Storager.id("page/next_focused")
@@ -109,10 +108,10 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+    protected void extractLabels(@NonNull GuiGraphicsExtractor graphics, int xm, int ym) {
         super.extractLabels(graphics, xm, ym);
         Component text = pageText();
-        graphics.text(font, text, 147 - font.width(text) / 2, 128, 0xFF404040, false);
+        graphics.text(font, text, 147 - font.width(text), 128, 0xFF404040, false);
     }
 
     public int getPageCount() {
@@ -159,7 +158,7 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     }
 
     private Component pageText() {
-        return Component.literal("%d/%d".formatted(page + 1, getPageCount()));
+        return Component.literal("Page %d/%d".formatted(page + 1, getPageCount()));
     }
 
     private void updatePageControls() {

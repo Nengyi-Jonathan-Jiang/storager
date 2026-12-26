@@ -1,0 +1,2 @@
+minecraft:nether_quartz
+minecraft:quartz_block

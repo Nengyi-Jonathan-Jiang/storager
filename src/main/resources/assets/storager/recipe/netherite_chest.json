@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:netherite_chest"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "...",
+    "#C#",
+    "..."
+  ],
+  "key": {
+    ".": "minecraft:gold_ingot",
+    "#": "minecraft:netherite_ingot",
+    "C": "minecraft:chest"
+  },
+  "result": {
+    "id": "storager:netherite_chest",
+    "count": 1
+  }
+}

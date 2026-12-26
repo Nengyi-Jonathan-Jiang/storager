@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:diamond_barrel"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "...",
+    "#C#",
+    "..."
+  ],
+  "key": {
+    ".": "#c:glass_blocks",
+    "#": "minecraft:diamond",
+    "C": "minecraft:barrel"
+  },
+  "result": {
+    "id": "storager:diamond_barrel",
+    "count": 1
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:quartz_barrel"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "...",
+    "#C#",
+    "..."
+  ],
+  "key": {
+    ".": "minecraft:nether_quartz",
+    "#": "minecraft:quartz_block",
+    "C": "minecraft:barrel"
+  },
+  "result": {
+    "id": "storager:quartz_barrel",
+    "count": 1
+  }
+}

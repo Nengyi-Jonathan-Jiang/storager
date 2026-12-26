@@ -1,0 +1,26 @@
+{
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:registry_contains",
+      "registry": "minecraft:block",
+      "values": [
+        "storager:amethyst_barrel"
+      ]
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "...",
+    "#C#",
+    "..."
+  ],
+  "key": {
+    ".": "minecraft:amethyst_shard",
+    "#": "minecraft:amethyst_shard",
+    "C": "minecraft:barrel"
+  },
+  "result": {
+    "id": "storager:amethyst_barrel",
+    "count": 1
+  }
+}
