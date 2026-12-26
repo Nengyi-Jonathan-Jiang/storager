@@ -4,7 +4,7 @@
       "condition": "fabric:registry_contains",
       "registry": "minecraft:block",
       "values": [
-        "storager:quartz_chest"
+        "storager:quartz_barrel"
       ]
     }
   ],
@@ -15,12 +15,12 @@
     "..."
   ],
   "key": {
-    ".": "minecraft:nether_quartz",
+    ".": "minecraft:quartz",
     "#": "minecraft:quartz_block",
-    "C": "minecraft:chest"
+    "C": "minecraft:barrel"
   },
   "result": {
-    "id": "storager:quartz_chest",
+    "id": "storager:quartz_barrel",
     "count": 1
   }
 }

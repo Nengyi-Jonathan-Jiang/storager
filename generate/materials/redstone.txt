@@ -1,2 +1,2 @@
-minecraft:redstone_dust
+minecraft:redstone
 minecraft:redstone_block

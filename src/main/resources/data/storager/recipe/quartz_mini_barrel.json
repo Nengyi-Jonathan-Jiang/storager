@@ -10,8 +10,8 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:nether_quartz",
-    "minecraft:nether_quartz",
+    "minecraft:quartz",
+    "minecraft:quartz",
     "minecraft:barrel"
   ],
   "result": {

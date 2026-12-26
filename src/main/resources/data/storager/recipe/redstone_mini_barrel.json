@@ -10,8 +10,8 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "minecraft:redstone_dust",
-    "minecraft:redstone_dust",
+    "minecraft:redstone",
+    "minecraft:redstone",
     "minecraft:barrel"
   ],
   "result": {

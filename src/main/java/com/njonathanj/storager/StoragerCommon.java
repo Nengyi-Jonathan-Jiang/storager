@@ -115,7 +115,7 @@ public final class StoragerCommon {
                 {
                   "replace": false,
                   "values": [
-                    "%s"
+                    %s
                   ]
                 }
                 """.formatted(Stream.concat(
