@@ -1,7 +1,6 @@
 package com.njonathanj.storager;
 
 import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
-import com.njonathanj.storager.block.StorageBlocks;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.intellij.lang.annotations.PrintFormat;
@@ -36,6 +35,6 @@ public class Storager implements ModInitializer {
             Arrays.stream(config).map(StoragerBlockConfig::id).toList()
         );
 
-        StorageBlocks.registerAll(config);
+        StoragerCommon.registerAll(config);
     }
 }

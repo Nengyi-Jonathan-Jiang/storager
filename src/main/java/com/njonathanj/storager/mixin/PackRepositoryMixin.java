@@ -1,7 +1,7 @@
 package com.njonathanj.storager.mixin;
 
-import com.njonathanj.storager.Storager;
 import com.njonathanj.storager.DynamicResources;
+import com.njonathanj.storager.Storager;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.RepositorySource;
 import org.spongepowered.asm.mixin.Final;

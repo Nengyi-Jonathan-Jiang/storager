@@ -1,7 +1,9 @@
 package com.njonathanj.storager.block.entity;
 
+import com.njonathanj.storager.Storager;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.flag.FeatureFlags;
@@ -11,38 +13,48 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 public class ExtendedMenuTypes {
-    private final static @NotNull MenuType<ChestMenu>[] STORAGER_MENUS = createMenus();
+    private final static @NotNull MenuType<ChestMenu>[] MENUS = createMenus();
+    private static final int MAX_DOUBLE_CHEST_PAGES = 9;
+    private static final int NUM_SIZES = MAX_DOUBLE_CHEST_PAGES * 6;
 
     public static MenuType<ChestMenu> get(int numRows) {
-        return switch (numRows) {
-            case 3 -> MenuType.GENERIC_9x3;
-            case 4 -> MenuType.GENERIC_9x4;
-            case 5 -> MenuType.GENERIC_9x5;
-            case 6 -> MenuType.GENERIC_9x6;
-            default -> {
-                int i = numRows - 6;
-                if (numRows < 3 || i > STORAGER_MENUS.length)
-                    throw new IllegalStateException("Invalid number of rows: " + numRows);
-
-                yield STORAGER_MENUS[i];
-            }
-        };
+        if (numRows <= 0 || numRows > MENUS.length)
+            throw new IllegalStateException("Invalid number of rows: " + numRows);
+        return MENUS[numRows - 1];
     }
 
-    private static final int MAX_DOUBLE_CHEST_PAGES = 9;
+    public static ChestMenu create(int containerId, Inventory inventory, Container container) {
+        if (container.getContainerSize() % 9 != 0)
+            throw new AssertionError("For ExtendedMenuTypes, container size must be a multiple of 9");
+
+        int numRows = container.getContainerSize() / 9;
+        return new ChestMenu(
+            ExtendedMenuTypes.get(numRows),
+            containerId,
+            inventory,
+            container,
+            numRows
+        );
+    }
 
     @SuppressWarnings("unchecked")
     private static MenuType<ChestMenu> @NonNull [] createMenus() {
-        int numExtraSizes = (MAX_DOUBLE_CHEST_PAGES - 1) * 6;
-        MenuType<ChestMenu>[] res = (new MenuType[numExtraSizes]);
+        MenuType<ChestMenu>[] res = (new MenuType[NUM_SIZES]);
 
-        for (int i = 0; i < numExtraSizes; i++) {
-//            res[i] = register("storager_9x6", ChestMenu::sixRows);
-            int numRows = i + 6;
+        // Why reinvent the wheel?
+        res[0] = MenuType.GENERIC_9x1;
+        res[1] = MenuType.GENERIC_9x2;
+        res[2] = MenuType.GENERIC_9x3;
+        res[3] = MenuType.GENERIC_9x4;
+        res[4] = MenuType.GENERIC_9x5;
+        res[5] = MenuType.GENERIC_9x6;
+
+        for (int i = 6; i < NUM_SIZES; i++) {
+            final int numRows = i + 1;
             res[i] = Registry.register(
-                BuiltInRegistries.MENU, "storager_9x%s".formatted(numRows), new MenuType<>(
+                BuiltInRegistries.MENU, Storager.id("storager_9x%s".formatted(numRows)), new MenuType<>(
                     (final int containerId, final Inventory inventory) -> new ChestMenu(
-                        get(numRows),
+                        res[numRows - 1],
                         containerId,
                         inventory,
                         new SimpleContainer(9 * numRows),

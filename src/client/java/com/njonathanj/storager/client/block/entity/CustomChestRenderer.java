@@ -19,13 +19,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
 import org.jspecify.annotations.NonNull;
 
-public class StoragerChestRenderer<T extends BlockEntity & LidBlockEntity>
+public class CustomChestRenderer<T extends BlockEntity & LidBlockEntity>
     extends ChestRenderer<@NonNull T> {
     private final MultiblockChestResources<ChestModel> models;
     private final SpriteGetter sprites;
     private final MultiblockChestResources<Identifier> textureIDs;
 
-    public StoragerChestRenderer(StoragerBlockConfig cfg, BlockEntityRendererProvider.Context context) {
+    public CustomChestRenderer(StoragerBlockConfig cfg, BlockEntityRendererProvider.Context context) {
         super(context);
         // Unfortunately, ChestRenderer has a few private fields. So we have to
         // duplicate its logic

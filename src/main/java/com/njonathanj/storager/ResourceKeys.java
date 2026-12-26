@@ -1,4 +1,4 @@
-package com.njonathanj.storager.block;
+package com.njonathanj.storager;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;

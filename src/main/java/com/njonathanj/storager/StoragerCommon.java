@@ -1,11 +1,11 @@
-package com.njonathanj.storager.block;
+package com.njonathanj.storager;
 
-import com.njonathanj.storager.DynamicResources;
-import com.njonathanj.storager.Storager;
 import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
+import com.njonathanj.storager.block.CustomBarrelBlock;
+import com.njonathanj.storager.block.CustomChestBlock;
+import com.njonathanj.storager.block.entity.CustomBarrelBlockEntity;
 import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
-import com.njonathanj.storager.block.entity.StoragerBE;
-import com.njonathanj.storager.block.entity.StoragerBEType;
+import com.njonathanj.storager.block.entity.CustomChestBlockEntity;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,35 +13,44 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 
-public final class StorageBlocks {
-    private StorageBlocks() { }
+public final class StoragerCommon {
+    private StoragerCommon() { }
 
     public record StoragerCommonStuff<B extends Block>(
         StoragerBlockConfig cfg, ResourceKeys keys, B block, BlockItem item
     ) { }
 
     public record StoragerChestStuff(
-        StoragerCommonStuff<ChestBlock> common, BlockEntityType<StoragerBE> blockEntity
+        StoragerCommonStuff<ChestBlock> common,
+        BlockEntityType<CustomChestBlockEntity> blockEntity
+    ) { }
+
+    public record StoragerBarrelStuff(
+        StoragerCommonStuff<BarrelBlock> common,
+        BlockEntityType<CustomBarrelBlockEntity> blockEntity
     ) { }
 
     public static final List<StoragerChestStuff> CUSTOM_CHESTS = new ArrayList<>();
-    public static final List<Void> CUSTOM_BARRELS = new ArrayList<>();
+    public static final List<StoragerBarrelStuff> CUSTOM_BARRELS = new ArrayList<>();
     public static final List<Void> CUSTOM_MINI_BARRELS = new ArrayList<>();
 
     public static void registerAll(StoragerBlockConfig[] blocks) {
-        for (StoragerBlockConfig block : blocks) {
-            switch (block.type()) {
-                case CHEST -> CUSTOM_CHESTS.add(registerChest(block));
-                case BARREL, MINI_BARREL -> { }
+        for (StoragerBlockConfig cfg : blocks) {
+            switch (cfg.type()) {
+                case CHEST -> CUSTOM_CHESTS.add(registerChest(cfg));
+                case BARREL -> CUSTOM_BARRELS.add(registerBarrel(cfg));
+                case MINI_BARREL -> { }
             }
         }
     }
@@ -50,7 +59,8 @@ public final class StorageBlocks {
         StoragerBlockConfig cfg
     ) {
 
-        AtomicReference<StoragerBEType> chestBlockEntity = new AtomicReference<>();
+        AtomicReference<BlockEntityType<CustomChestBlockEntity>> chestBlockEntity
+            = new AtomicReference<>();
 
         StoragerCommonStuff<ChestBlock> commonStuff = registerCommon(
             cfg, ids -> {
@@ -59,7 +69,14 @@ public final class StorageBlocks {
                 chestBlockEntity.set(Registry.register(
                     BuiltInRegistries.BLOCK_ENTITY_TYPE,
                     ids.blockEntity(),
-                    new StoragerBEType(cfg, chestBlockEntity::get, block)
+                    new BlockEntityType<>(
+                        (pos, state) -> new CustomChestBlockEntity(
+                            cfg,
+                            chestBlockEntity.get(),
+                            pos,
+                            state
+                        ), Set.of(block)
+                    )
                 ));
 
                 return block;
@@ -67,6 +84,37 @@ public final class StorageBlocks {
         );
 
         return new StoragerChestStuff(commonStuff, chestBlockEntity.get());
+    }
+
+    private static StoragerBarrelStuff registerBarrel(
+        StoragerBlockConfig cfg
+    ) {
+
+        AtomicReference<BlockEntityType<CustomBarrelBlockEntity>> blockEntity
+            = new AtomicReference<>();
+
+        StoragerCommonStuff<BarrelBlock> commonStuff = registerCommon(
+            cfg, ids -> {
+                BarrelBlock block = new CustomBarrelBlock(blockEntity, ids, cfg);
+
+                blockEntity.set(Registry.register(
+                    BuiltInRegistries.BLOCK_ENTITY_TYPE,
+                    ids.blockEntity(),
+                    new BlockEntityType<>(
+                        (pos, state) -> new CustomBarrelBlockEntity(
+                            cfg,
+                            blockEntity.get(),
+                            pos,
+                            state
+                        ) , Set.of(block)
+                    )
+                ));
+
+                return block;
+            }
+        );
+
+        return new StoragerBarrelStuff(commonStuff, blockEntity.get());
     }
 
 

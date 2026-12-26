@@ -1,10 +1,14 @@
 package com.njonathanj.storager.block;
 
+import com.njonathanj.storager.ResourceKeys;
 import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
-import com.njonathanj.storager.block.entity.StoragerBEType;
+import com.njonathanj.storager.block.entity.CustomChestBlockEntity;
+import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.CompoundContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -14,18 +18,21 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CustomChestBlock extends ChestBlock {
-    private final StoragerBlockConfig cfg;
+    private final DoubleBlockCombiner.Combiner<BaseContainerBlockEntity, Optional<MenuProvider>>
+        menuProviderCombiner;
 
     public CustomChestBlock(
-        AtomicReference<StoragerBEType> chestBlockEntity,
+        AtomicReference<BlockEntityType<CustomChestBlockEntity>> chestBlockEntity,
         ResourceKeys ids,
         StoragerBlockConfig cfg
     ) {
@@ -44,7 +51,60 @@ public class CustomChestBlock extends ChestBlock {
                 .explosionResistance(cfg.base().getExplosionResistance())
                 .mapColor(cfg.base().defaultMapColor())
         );
-        this.cfg = cfg;
+        menuProviderCombiner = createMenuProviderCombiner(cfg);
+    }
+
+    public static DoubleBlockCombiner.Combiner<BaseContainerBlockEntity, Optional<MenuProvider>> createMenuProviderCombiner(
+        StoragerBlockConfig cfg
+    ) {
+        return new DoubleBlockCombiner.Combiner<>() {
+            public @NonNull Optional<MenuProvider> acceptDouble(
+                final @NonNull BaseContainerBlockEntity first,
+                final @NonNull BaseContainerBlockEntity second
+            ) {
+                final Container container = new CompoundContainer(first, second);
+                return Optional.of(new MenuProvider() {
+                    @Override
+                    public AbstractContainerMenu createMenu(
+                        final int containerId,
+                        final @NonNull Inventory inventory,
+                        final @NonNull Player player
+                    ) {
+                        return ExtendedMenuTypes.create(containerId, inventory, container);
+                    }
+
+                    @Override
+                    public @NonNull Component getDisplayName() {
+                        if (first.hasCustomName()) return first.getDisplayName();
+                        if (second.hasCustomName()) return second.getDisplayName();
+                        return Component.translatable(cfg.doubleContainerTranslationKey());
+                    }
+                });
+            }
+
+            public @NonNull Optional<MenuProvider> acceptSingle(final @NonNull BaseContainerBlockEntity container) {
+                return Optional.of(new MenuProvider() {
+                    @Override
+                    public AbstractContainerMenu createMenu(
+                        final int containerId,
+                        final @NonNull Inventory inventory,
+                        final @NonNull Player player
+                    ) {
+                        return ExtendedMenuTypes.create(containerId, inventory, container);
+                    }
+
+                    @Override
+                    public @NonNull Component getDisplayName() {
+                        if (container.hasCustomName()) return container.getDisplayName();
+                        return Component.translatable(cfg.containerTranslationKey());
+                    }
+                });
+            }
+
+            public @NonNull Optional<MenuProvider> acceptNone() {
+                return Optional.empty();
+            }
+        };
     }
 
     @Override
@@ -58,47 +118,10 @@ public class CustomChestBlock extends ChestBlock {
         @NonNull Level level,
         @NonNull BlockPos pos
     ) {
+        // Use vanilla menu provider to handle locked chests etc. shenanigans
         MenuProvider vanillaMenuProvider = super.getMenuProvider(state, level, pos);
         if (vanillaMenuProvider == null) return null;
 
-        if (!this.combine(state, level, pos, false).apply(IS_UNNAMED_DOUBLE_CHEST))
-            return vanillaMenuProvider;
-
-        return new MenuProvider() {
-            @Override
-            public @NonNull Component getDisplayName() {
-                return Component.translatable(cfg.doubleContainerTranslationKey());
-            }
-
-            @Override
-            public AbstractContainerMenu createMenu(
-                int containerId,
-                @NonNull Inventory inventory,
-                @NonNull Player player
-            ) {
-                return vanillaMenuProvider.createMenu(containerId, inventory, player);
-            }
-        };
+        return this.combine(state, level, pos, false).apply(menuProviderCombiner).orElse(null);
     }
-
-    private static final DoubleBlockCombiner.Combiner<ChestBlockEntity, Boolean>
-        IS_UNNAMED_DOUBLE_CHEST = new DoubleBlockCombiner.Combiner<>() {
-        @Override
-        public @NonNull Boolean acceptDouble(
-            @NonNull ChestBlockEntity first,
-            @NonNull ChestBlockEntity second
-        ) {
-            return first.getCustomName() == null && second.getCustomName() == null;
-        }
-
-        @Override
-        public @NonNull Boolean acceptSingle(@NonNull ChestBlockEntity single) {
-            return false;
-        }
-
-        @Override
-        public @NonNull Boolean acceptNone() {
-            return false;
-        }
-    };
 }
