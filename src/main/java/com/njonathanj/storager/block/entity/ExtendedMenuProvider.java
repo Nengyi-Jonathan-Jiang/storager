@@ -7,7 +7,7 @@ import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 
 import java.util.function.Supplier;
 
@@ -17,36 +17,27 @@ public final class ExtendedMenuProvider implements MenuProvider {
     private final Supplier<Component> displayName;
 
     public ExtendedMenuProvider(
-        RandomizableContainerBlockEntity container,
+        BaseContainerBlockEntity container,
         String defaultNameTranslationKey
     ) {
-        this(
-            container,
-            () -> {
-                if (container.hasCustomName()) return container.getDisplayName();
-                return Component.translatable(defaultNameTranslationKey);
-            }
-        );
+        this.container = container;
+        this.displayName = () -> {
+            if (container.hasCustomName()) return container.getDisplayName();
+            return Component.translatable(defaultNameTranslationKey);
+        };
     }
 
     public ExtendedMenuProvider(
-        RandomizableContainerBlockEntity container1,
-        RandomizableContainerBlockEntity container2,
+        BaseContainerBlockEntity container1,
+        BaseContainerBlockEntity container2,
         String defaultNameTranslationKey
     ) {
-        this(
-            new CompoundContainer(container1, container2),
-            () -> {
-                if (container1.hasCustomName()) return container1.getDisplayName();
-                if (container2.hasCustomName()) return container2.getDisplayName();
-                return Component.translatable(defaultNameTranslationKey);
-            }
-        );
-    }
-
-    public ExtendedMenuProvider(Container container, Supplier<Component> displayName) {
-        this.container = container;
-        this.displayName = displayName;
+        this.container = new CompoundContainer(container1, container2);
+        this.displayName = () -> {
+            if (container1.hasCustomName()) return container1.getDisplayName();
+            if (container2.hasCustomName()) return container2.getDisplayName();
+            return Component.translatable(defaultNameTranslationKey);
+        };
     }
 
     @Override

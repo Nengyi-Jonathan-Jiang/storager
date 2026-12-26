@@ -49,12 +49,7 @@ public class CustomBarrelBlock extends BarrelBlock {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!(blockEntity instanceof CustomBarrelBlockEntity container)) return null;
 
-        return new ExtendedMenuProvider(
-            container, () -> {
-                if (container.hasCustomName()) return container.getDisplayName();
-                return Component.translatable(cfg.doubleContainerTranslationKey());
-            }
-        );
+        return new ExtendedMenuProvider(container, cfg.containerTranslationKey());
     }
 
     @Override
