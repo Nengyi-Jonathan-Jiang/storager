@@ -4,6 +4,9 @@ import com.njonathanj.storager.Storager;
 import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.ImageButton;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -31,7 +34,6 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     private final int chestSlotCount;
     private int page;
     private Button previousPageButton;
-    private Button pageLabel;
     private Button nextPageButton;
 
     public PagedChestScreen(ChestMenu menu, Inventory playerInventory, Component title) {
@@ -45,21 +47,20 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     protected void init() {
         super.init();
 
-        int buttonY = topPos + 4;
-        previousPageButton = addRenderableWidget(Button
-            .builder(Component.literal("<"), _ -> setPage(page - 1))
-            .bounds(leftPos + 118, buttonY, 18, 18)
-            .build());
-//        addRenderableWidget(new net.minecraft.client.gui.components.);
-        pageLabel = addRenderableWidget(Button
-            .builder(pageText(), _ -> { })
-            .bounds(leftPos + 136, buttonY, 22, 18)
-            .build());
-        pageLabel.active = false;
-        nextPageButton = addRenderableWidget(Button
-            .builder(Component.literal(">"), _ -> setPage(page + 1))
-            .bounds(leftPos + 158, buttonY, 18, 18)
-            .build());
+        previousPageButton = addRenderableWidget(new ImageButton(
+            leftPos + 121, inventoryLabelY, 12, 12, new WidgetSprites(
+            Storager.id("page/prev"),
+            Storager.id("page/prev_disabled"),
+            Storager.id("page/prev_focused")
+        ), _ -> setPage(page - 1), Component.literal("Previous page")
+        ));
+        nextPageButton = addRenderableWidget(new ImageButton(
+            leftPos + 161, inventoryLabelY, 12, 12, new WidgetSprites(
+            Storager.id("page/next"),
+            Storager.id("page/next_disabled"),
+            Storager.id("page/next_focused")
+        ), _ -> setPage(page + 1), Component.literal("Next page")
+        ));
         updatePageControls();
     }
 
@@ -75,7 +76,6 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
         Identifier background = page < getPageCount() - 1 || menu.getRowCount() % 6 == 0
             ? CONTAINER_BACKGROUND
             : CONTAINER_BACKGROUND_END[(menu.getRowCount() % 6) - 1];
-
 
         graphics.blit(
             RenderPipelines.GUI_TEXTURED,
@@ -101,6 +101,13 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
             256,
             256
         );
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphicsExtractor graphics, int xm, int ym) {
+        super.extractLabels(graphics, xm, ym);
+        Component text = pageText();
+        graphics.text(font, text, 147 - font.width(text) / 2, 128, 0xFF404040, false);
     }
 
     public int getPage() {
@@ -158,7 +165,6 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     private void updatePageControls() {
         if (previousPageButton == null) return;
         previousPageButton.active = page > 0;
-        pageLabel.setMessage(pageText());
         nextPageButton.active = page + 1 < getPageCount();
     }
 
