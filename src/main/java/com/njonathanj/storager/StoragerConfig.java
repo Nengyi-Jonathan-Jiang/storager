@@ -79,12 +79,6 @@ public class StoragerConfig {
             barrel: "Redstone Studded Barrel",
             miniBarrel: "Redstone Studded Mini Barrel"
           },
-          quartz: {
-            additionalRows: 0,
-            chest: "Quartz Banded Chest",
-            barrel: "Quartz Banded Barrel",
-            miniBarrel: "Quartz Banded Mini Barrel"
-          },
           iron: {
             additionalRows: 2,
             chest: "Iron Reinforced Chest",

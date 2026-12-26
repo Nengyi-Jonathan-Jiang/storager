@@ -3,23 +3,16 @@ package com.njonathanj.storager.block;
 import com.njonathanj.storager.ResourceKeys;
 import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
 import com.njonathanj.storager.block.entity.CustomChestBlockEntity;
-import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.CompoundContainer;
-import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
-import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.DoubleBlockCombiner;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +21,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class CustomChestBlock extends ChestBlock {
-    private final DoubleBlockCombiner.Combiner<BaseContainerBlockEntity, Optional<MenuProvider>>
+    private final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>
         menuProviderCombiner;
 
     public CustomChestBlock(
@@ -51,60 +44,7 @@ public class CustomChestBlock extends ChestBlock {
                 .explosionResistance(cfg.base().getExplosionResistance())
                 .mapColor(cfg.base().defaultMapColor())
         );
-        menuProviderCombiner = createMenuProviderCombiner(cfg);
-    }
-
-    public static DoubleBlockCombiner.Combiner<BaseContainerBlockEntity, Optional<MenuProvider>> createMenuProviderCombiner(
-        StoragerBlockConfig cfg
-    ) {
-        return new DoubleBlockCombiner.Combiner<>() {
-            public @NonNull Optional<MenuProvider> acceptDouble(
-                final @NonNull BaseContainerBlockEntity first,
-                final @NonNull BaseContainerBlockEntity second
-            ) {
-                final Container container = new CompoundContainer(first, second);
-                return Optional.of(new MenuProvider() {
-                    @Override
-                    public AbstractContainerMenu createMenu(
-                        final int containerId,
-                        final @NonNull Inventory inventory,
-                        final @NonNull Player player
-                    ) {
-                        return ExtendedMenuTypes.create(containerId, inventory, container);
-                    }
-
-                    @Override
-                    public @NonNull Component getDisplayName() {
-                        if (first.hasCustomName()) return first.getDisplayName();
-                        if (second.hasCustomName()) return second.getDisplayName();
-                        return Component.translatable(cfg.doubleContainerTranslationKey());
-                    }
-                });
-            }
-
-            public @NonNull Optional<MenuProvider> acceptSingle(final @NonNull BaseContainerBlockEntity container) {
-                return Optional.of(new MenuProvider() {
-                    @Override
-                    public AbstractContainerMenu createMenu(
-                        final int containerId,
-                        final @NonNull Inventory inventory,
-                        final @NonNull Player player
-                    ) {
-                        return ExtendedMenuTypes.create(containerId, inventory, container);
-                    }
-
-                    @Override
-                    public @NonNull Component getDisplayName() {
-                        if (container.hasCustomName()) return container.getDisplayName();
-                        return Component.translatable(cfg.containerTranslationKey());
-                    }
-                });
-            }
-
-            public @NonNull Optional<MenuProvider> acceptNone() {
-                return Optional.empty();
-            }
-        };
+        menuProviderCombiner = new CustomChestMenuProviderCombiner(cfg);
     }
 
     @Override

@@ -3,7 +3,9 @@ package com.njonathanj.storager.block;
 import com.njonathanj.storager.ResourceKeys;
 import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
 import com.njonathanj.storager.block.entity.CustomBarrelBlockEntity;
+import com.njonathanj.storager.block.entity.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -39,8 +41,20 @@ public class CustomBarrelBlock extends BarrelBlock {
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(@NonNull BlockState state, @NonNull Level level, @NonNull BlockPos pos) {
-        return super.getMenuProvider(state, level, pos);
+    protected @Nullable MenuProvider getMenuProvider(
+        @NonNull BlockState state,
+        @NonNull Level level,
+        @NonNull BlockPos pos
+    ) {
+        BlockEntity blockEntity = level.getBlockEntity(pos);
+        if (!(blockEntity instanceof CustomBarrelBlockEntity container)) return null;
+
+        return new ExtendedMenuProvider(
+            container, () -> {
+                if (container.hasCustomName()) return container.getDisplayName();
+                return Component.translatable(cfg.doubleContainerTranslationKey());
+            }
+        );
     }
 
     @Override

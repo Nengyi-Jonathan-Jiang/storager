@@ -55,13 +55,13 @@ public class DynamicResources extends AbstractPackMetadataResources
     public static void client(Identifier location, String contents) {
         byte[] bytes = contents.getBytes(StandardCharsets.UTF_8);
         addResource(location, () -> new ByteArrayInputStream(bytes), PackType.CLIENT_RESOURCES);
-        Storager.LOGGER.info("Added dynamic client resource {}\n{}", location, contents);
+        Storager.LOGGER.debug("Added dynamic client resource {}\n{}", location, contents);
     }
 
     public static void server(Identifier location, String contents) {
         byte[] bytes = contents.getBytes(StandardCharsets.UTF_8);
         addResource(location, () -> new ByteArrayInputStream(bytes), PackType.SERVER_DATA);
-        Storager.LOGGER.info("Added dynamic server resource {}\n{}", location, contents);
+        Storager.LOGGER.debug("Added dynamic server resource {}\n{}", location, contents);
     }
 
     public static final DynamicResources INSTANCE = new DynamicResources();

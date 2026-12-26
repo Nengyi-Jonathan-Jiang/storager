@@ -13,7 +13,6 @@ import static com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
 
 public class CustomChestBlockEntity extends ChestBlockEntity {
     private final int containerSize;
-    private final StoragerBlockConfig mat;
 
     public CustomChestBlockEntity(
         StoragerBlockConfig mat,
@@ -24,17 +23,11 @@ public class CustomChestBlockEntity extends ChestBlockEntity {
         super(entity, pos, state);
 
         // Override container size
-        this.mat = mat;
-        items = NonNullList.withSize(containerSize = 9 * this.mat.numRows(), ItemStack.EMPTY);
+        items = NonNullList.withSize(containerSize = 9 * mat.numRows(), ItemStack.EMPTY);
     }
 
     @Override
     public int getContainerSize() {
         return containerSize;
-    }
-
-    @Override
-    protected @NonNull Component getDefaultName() {
-        return Component.translatable(this.mat.containerTranslationKey());
     }
 }
