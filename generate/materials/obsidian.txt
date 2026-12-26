@@ -1,0 +1,2 @@
+minecraft:ender_pearl
+minecraft:obsidian

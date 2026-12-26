@@ -67,6 +67,24 @@ public class StoragerConfig {
             // If present, inherits hardness, etc. properties from this vanilla block
             base: "minecraft:copper_block"
           },
+          amethyst: {
+            additionalRows: 0,
+            chest: "Amethyst Studded Chest",
+            barrel: "Amethyst Studded Barrel",
+            miniBarrel: "Amethyst Studded Mini Barrel"
+          },
+          redstone: {
+            additionalRows: 0,
+            chest: "Redstone Studded Chest",
+            barrel: "Redstone Studded Barrel",
+            miniBarrel: "Redstone Studded Mini Barrel"
+          },
+          quartz: {
+            additionalRows: 0,
+            chest: "Quartz Banded Chest",
+            barrel: "Quartz Banded Barrel",
+            miniBarrel: "Quartz Banded Mini Barrel"
+          },
           iron: {
             additionalRows: 2,
             chest: "Iron Reinforced Chest",
@@ -76,17 +94,42 @@ public class StoragerConfig {
           },
           gold: {
             additionalRows: 3,
-            chest: "Gold Reinforced Chest",
-            barrel: "Gold Reinforced Barrel",
-            miniBarrel: "Gold Reinforced Mini Barrel",
+            chest: "Gold Studded Chest",
+            barrel: "Gold Studded Barrel",
+            miniBarrel: "Gold Studded Mini Barrel",
             base: "minecraft:gold_block"
+          },
+          lapis: {
+            additionalRows: 4,
+            chest: "Lapis Studded Chest",
+            barrel: "Lapis Studded Barrel",
+            miniBarrel: "Lapis Studded Mini Barrel"
+          },
+          emerald: {
+            additionalRows: 5,
+            chest: "Emerald Studded Chest",
+            barrel: "Emerald Studded Barrel",
+            miniBarrel: "Emerald Studded Mini Barrel"
           },
           diamond: {
             additionalRows: 6,
-            chest: "Diamond Reinforced Chest",
-            barrel: "Diamond Reinforced Barrel",
-            miniBarrel: "Diamond Reinforced Mini Barrel",
-            base: "minecraft:diamond_block"
+            chest: "Diamond Studded Chest",
+            barrel: "Diamond Studded Barrel",
+            miniBarrel: "Diamond Studded Mini Barrel"
+          },
+          obsidian: {
+            additionalRows: 6,
+            chest: "Obsidian Reinforced Chest",
+            barrel: "Obsidian Reinforced Barrel",
+            miniBarrel: "Obsidian Reinforced Mini Barrel",
+            base: "minecraft:obsidian"
+          },
+          netherite: {
+            additionalRows: 9,
+            chest: "Netherite Reinforced Chest",
+            barrel: "Netherite Reinforced Barrel",
+            miniBarrel: "Netherite Reinforced Mini Barrel",
+            base: "minecraft:netherite_block"
           }
         }
         """;

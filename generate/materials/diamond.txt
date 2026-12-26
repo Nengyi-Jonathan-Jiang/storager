@@ -1,2 +1,2 @@
-#c:glass_blocks
+minecraft:ender_pearl
 minecraft:diamond

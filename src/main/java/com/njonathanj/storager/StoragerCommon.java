@@ -23,23 +23,25 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class StoragerCommon {
-    private StoragerCommon() { }
+    private StoragerCommon() {}
 
     public record StoragerCommonStuff<B extends Block>(
         StoragerBlockConfig cfg, ResourceKeys keys, B block, BlockItem item
-    ) { }
+    ) {}
 
     public record StoragerChestStuff(
         StoragerCommonStuff<ChestBlock> common,
         BlockEntityType<CustomChestBlockEntity> blockEntity
-    ) { }
+    ) {}
 
     public record StoragerBarrelStuff(
         StoragerCommonStuff<BarrelBlock> common,
         BlockEntityType<CustomBarrelBlockEntity> blockEntity
-    ) { }
+    ) {}
 
     public static final List<StoragerChestStuff> CUSTOM_CHESTS = new ArrayList<>();
     public static final List<StoragerBarrelStuff> CUSTOM_BARRELS = new ArrayList<>();
@@ -50,9 +52,63 @@ public final class StoragerCommon {
             switch (cfg.type()) {
                 case CHEST -> CUSTOM_CHESTS.add(registerChest(cfg));
                 case BARREL -> CUSTOM_BARRELS.add(registerBarrel(cfg));
-                case MINI_BARREL -> { }
+                case MINI_BARREL -> {}
             }
         }
+
+        DynamicResources.server(
+            Storager.id("advancement/recipes/storager_chests.json"), """
+                {
+                  "criteria": {
+                    "has_material": {
+                      "trigger": "minecraft:inventory_changed",
+                      "conditions": {
+                        "items": [
+                          {
+                            "items": "minecraft:chest"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "rewards": {
+                    "recipes": [
+                      %s
+                    ]
+                  }
+                }
+                """.formatted(CUSTOM_CHESTS
+                .stream()
+                .map(i -> "\"%s\"".formatted(i.common.cfg.id()))
+                .collect(Collectors.joining(", ")))
+        );
+
+        DynamicResources.server(
+            Storager.id("advancement/recipes/storager_barrels.json"), """
+                {
+                  "criteria": {
+                    "has_material": {
+                      "trigger": "minecraft:inventory_changed",
+                      "conditions": {
+                        "items": [
+                          {
+                            "items": "minecraft:barrel"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "rewards": {
+                    "recipes": [
+                      %s
+                    ]
+                  }
+                }
+                """.formatted(CUSTOM_BARRELS
+                .stream()
+                .map(i -> "\"%s\"".formatted(i.common.cfg.id()))
+                .collect(Collectors.joining(", ")))
+        );
     }
 
     private static StoragerChestStuff registerChest(
@@ -106,7 +162,7 @@ public final class StoragerCommon {
                             blockEntity.get(),
                             pos,
                             state
-                        ) , Set.of(block)
+                        ), Set.of(block)
                     )
                 ));
 
