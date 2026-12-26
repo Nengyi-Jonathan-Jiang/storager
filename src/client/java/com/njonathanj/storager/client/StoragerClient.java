@@ -3,9 +3,12 @@ package com.njonathanj.storager.client;
 import com.njonathanj.storager.Storager;
 import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
 import com.njonathanj.storager.StoragerCommon;
+import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
 import com.njonathanj.storager.client.block.entity.CustomChestRenderer;
+import com.njonathanj.storager.client.screen.PagedChestScreen;
 import com.njonathanj.storager.DynamicResources;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.resources.Identifier;
 
@@ -18,6 +21,10 @@ public class StoragerClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        for (int numRows = 7; numRows <= ExtendedMenuTypes.NUM_SIZES; numRows++) {
+            MenuScreens.register(ExtendedMenuTypes.get(numRows), PagedChestScreen::new);
+        }
+
         for (var chest : StoragerCommon.CUSTOM_CHESTS) handleChest(chest);
         for (var barrel : StoragerCommon.CUSTOM_BARRELS) handleBarrel(barrel);
 

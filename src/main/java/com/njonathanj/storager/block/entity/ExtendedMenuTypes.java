@@ -15,7 +15,7 @@ import org.jspecify.annotations.NonNull;
 public class ExtendedMenuTypes {
     private final static @NotNull MenuType<ChestMenu>[] MENUS = createMenus();
     private static final int MAX_DOUBLE_CHEST_PAGES = 9;
-    private static final int NUM_SIZES = MAX_DOUBLE_CHEST_PAGES * 6;
+    public static final int NUM_SIZES = MAX_DOUBLE_CHEST_PAGES * 6;
 
     public static MenuType<ChestMenu> get(int numRows) {
         if (numRows <= 0 || numRows > MENUS.length)
