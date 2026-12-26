@@ -96,19 +96,22 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
         int firstRow = this.page * ROWS_PER_PAGE;
         for (int menuSlot = 0; menuSlot < menu.slots.size(); menuSlot++) {
             Slot previous = menu.slots.get(menuSlot);
+            Slot replacement;
             if (menuSlot < chestSlotCount) {
                 int row = menuSlot / 9;
                 boolean active = row >= firstRow && row < firstRow + ROWS_PER_PAGE;
                 int x = active ? 8 + menuSlot % 9 * 18 : -1000;
                 int y = active ? 18 + (row - firstRow) * 18 : -1000;
-                menu.slots.set(menuSlot, new PagedSlot(previous.container, previous.getContainerSlot(), x, y, active));
+                replacement = new PagedSlot(previous.container, previous.getContainerSlot(), x, y, active);
             } else {
                 int playerSlot = menuSlot - chestSlotCount;
                 int y = playerSlot < 27
                     ? PLAYER_INVENTORY_Y + playerSlot / 9 * 18
                     : PLAYER_HOTBAR_Y;
-                menu.slots.set(menuSlot, new Slot(previous.container, previous.getContainerSlot(), previous.x, y));
+                replacement = new Slot(previous.container, previous.getContainerSlot(), previous.x, y);
             }
+            replacement.index = previous.index;
+            menu.slots.set(menuSlot, replacement);
         }
 
         updatePageControls();
