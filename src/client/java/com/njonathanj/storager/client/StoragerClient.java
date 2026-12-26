@@ -21,7 +21,7 @@ public class StoragerClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        for (int numRows = 7; numRows <= ExtendedMenuTypes.NUM_SIZES; numRows++) {
+        for (int numRows = 7; numRows <= ExtendedMenuTypes.MAX_NUM_ROWS; numRows++) {
             MenuScreens.register(ExtendedMenuTypes.get(numRows), PagedChestScreen::new);
         }
 

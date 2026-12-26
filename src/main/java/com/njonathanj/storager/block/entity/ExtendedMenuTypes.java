@@ -14,8 +14,9 @@ import org.jspecify.annotations.NonNull;
 
 public class ExtendedMenuTypes {
     private final static @NotNull MenuType<ChestMenu>[] MENUS = createMenus();
+    public static final int ROWS_PER_PAGE = 6;
     private static final int MAX_DOUBLE_CHEST_PAGES = 9;
-    public static final int NUM_SIZES = MAX_DOUBLE_CHEST_PAGES * 6;
+    public static final int MAX_NUM_ROWS = MAX_DOUBLE_CHEST_PAGES * ROWS_PER_PAGE;
 
     public static MenuType<ChestMenu> get(int numRows) {
         if (numRows <= 0 || numRows > MENUS.length)
@@ -39,7 +40,7 @@ public class ExtendedMenuTypes {
 
     @SuppressWarnings("unchecked")
     private static MenuType<ChestMenu> @NonNull [] createMenus() {
-        MenuType<ChestMenu>[] res = (new MenuType[NUM_SIZES]);
+        MenuType<ChestMenu>[] res = (new MenuType[MAX_NUM_ROWS]);
 
         // Why reinvent the wheel?
         res[0] = MenuType.GENERIC_9x1;
@@ -49,7 +50,7 @@ public class ExtendedMenuTypes {
         res[4] = MenuType.GENERIC_9x5;
         res[5] = MenuType.GENERIC_9x6;
 
-        for (int i = 6; i < NUM_SIZES; i++) {
+        for (int i = 6; i < MAX_NUM_ROWS; i++) {
             final int numRows = i + 1;
             res[i] = Registry.register(
                 BuiltInRegistries.MENU, Storager.id("storager_9x%s".formatted(numRows)), new MenuType<>(

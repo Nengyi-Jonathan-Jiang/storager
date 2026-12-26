@@ -1,5 +1,7 @@
 package com.njonathanj.storager.client.screen;
 
+import com.njonathanj.storager.Storager;
+import com.njonathanj.storager.block.entity.ExtendedMenuTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -10,14 +12,21 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.Slot;
+import org.jspecify.annotations.NonNull;
 
 public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
-    private static final int ROWS_PER_PAGE = 6;
     private static final int PLAYER_INVENTORY_Y = 139;
     private static final int PLAYER_HOTBAR_Y = 197;
-    private static final Identifier CONTAINER_BACKGROUND = Identifier.withDefaultNamespace(
-        "textures/gui/container/generic_54.png"
-    );
+    private static final Identifier CONTAINER_BACKGROUND = Storager.id(
+        "textures/gui/container/generic_54.png");
+    private static final Identifier[] CONTAINER_BACKGROUND_END;
+
+    static {
+        CONTAINER_BACKGROUND_END = new Identifier[ExtendedMenuTypes.ROWS_PER_PAGE];
+        for (int i = 1; i < ExtendedMenuTypes.ROWS_PER_PAGE; i++)
+            CONTAINER_BACKGROUND_END[i - 1]
+                = Storager.id("textures/gui/container/generic_54_%d.png".formatted(i));
+    }
 
     private final int chestSlotCount;
     private int page;
@@ -28,7 +37,7 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     public PagedChestScreen(ChestMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 222);
         chestSlotCount = menu.getContainer().getContainerSize();
-        inventoryLabelY = imageHeight - 94;
+        inventoryLabelY = 128;
         setPage(0);
     }
 
@@ -37,28 +46,40 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
         super.init();
 
         int buttonY = topPos + 4;
-        previousPageButton = addRenderableWidget(Button.builder(
-            Component.literal("<"),
-            button -> setPage(page - 1)
-        ).bounds(leftPos + 118, buttonY, 18, 18).build());
-        pageLabel = addRenderableWidget(Button.builder(
-            pageText(),
-            button -> {}
-        ).bounds(leftPos + 136, buttonY, 22, 18).build());
+        previousPageButton = addRenderableWidget(Button
+            .builder(Component.literal("<"), _ -> setPage(page - 1))
+            .bounds(leftPos + 118, buttonY, 18, 18)
+            .build());
+//        addRenderableWidget(new net.minecraft.client.gui.components.);
+        pageLabel = addRenderableWidget(Button
+            .builder(pageText(), _ -> { })
+            .bounds(leftPos + 136, buttonY, 22, 18)
+            .build());
         pageLabel.active = false;
-        nextPageButton = addRenderableWidget(Button.builder(
-            Component.literal(">"),
-            button -> setPage(page + 1)
-        ).bounds(leftPos + 158, buttonY, 18, 18).build());
+        nextPageButton = addRenderableWidget(Button
+            .builder(Component.literal(">"), _ -> setPage(page + 1))
+            .bounds(leftPos + 158, buttonY, 18, 18)
+            .build());
         updatePageControls();
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractBackground(
+        @NonNull GuiGraphicsExtractor graphics,
+        int mouseX,
+        int mouseY,
+        float partialTick
+    ) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
+
+        Identifier background = page < getPageCount() - 1 || menu.getRowCount() % 6 == 0
+            ? CONTAINER_BACKGROUND
+            : CONTAINER_BACKGROUND_END[(menu.getRowCount() % 6) - 1];
+
+
         graphics.blit(
             RenderPipelines.GUI_TEXTURED,
-            CONTAINER_BACKGROUND,
+            background,
             leftPos,
             topPos,
             0.0F,
@@ -70,7 +91,7 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
         );
         graphics.blit(
             RenderPipelines.GUI_TEXTURED,
-            CONTAINER_BACKGROUND,
+            background,
             leftPos,
             topPos + 125,
             0.0F,
@@ -87,28 +108,41 @@ public class PagedChestScreen extends AbstractContainerScreen<ChestMenu> {
     }
 
     public int getPageCount() {
-        return (menu.getRowCount() + ROWS_PER_PAGE - 1) / ROWS_PER_PAGE;
+        return (menu.getRowCount() + ExtendedMenuTypes.ROWS_PER_PAGE - 1) /
+            ExtendedMenuTypes.ROWS_PER_PAGE;
     }
 
     protected void setPage(int page) {
-        this.page = Math.max(0, Math.min(page, getPageCount() - 1));
+        this.page = Math.clamp(page, 0, getPageCount() - 1);
 
-        int firstRow = this.page * ROWS_PER_PAGE;
+        int firstRow = this.page * ExtendedMenuTypes.ROWS_PER_PAGE;
         for (int menuSlot = 0; menuSlot < menu.slots.size(); menuSlot++) {
             Slot previous = menu.slots.get(menuSlot);
             Slot replacement;
             if (menuSlot < chestSlotCount) {
                 int row = menuSlot / 9;
-                boolean active = row >= firstRow && row < firstRow + ROWS_PER_PAGE;
+                boolean active = row >= firstRow &&
+                    row < firstRow + ExtendedMenuTypes.ROWS_PER_PAGE;
                 int x = active ? 8 + menuSlot % 9 * 18 : -1000;
                 int y = active ? 18 + (row - firstRow) * 18 : -1000;
-                replacement = new PagedSlot(previous.container, previous.getContainerSlot(), x, y, active);
+                replacement = new PagedSlot(
+                    previous.container,
+                    previous.getContainerSlot(),
+                    x,
+                    y,
+                    active
+                );
             } else {
                 int playerSlot = menuSlot - chestSlotCount;
                 int y = playerSlot < 27
                     ? PLAYER_INVENTORY_Y + playerSlot / 9 * 18
                     : PLAYER_HOTBAR_Y;
-                replacement = new Slot(previous.container, previous.getContainerSlot(), previous.x, y);
+                replacement = new Slot(
+                    previous.container,
+                    previous.getContainerSlot(),
+                    previous.x,
+                    y
+                );
             }
             replacement.index = previous.index;
             menu.slots.set(menuSlot, replacement);
