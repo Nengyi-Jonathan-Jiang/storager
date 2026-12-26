@@ -10,8 +10,8 @@
   ],
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
-    "#c:glass_blocks",
-    "#c:glass_blocks",
+    "minecraft:ender_pearl",
+    "minecraft:ender_pearl",
     "minecraft:barrel"
   ],
   "result": {

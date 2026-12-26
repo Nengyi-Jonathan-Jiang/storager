@@ -109,6 +109,32 @@ public final class StoragerCommon {
                 .map(i -> "\"%s\"".formatted(i.common.cfg.id()))
                 .collect(Collectors.joining(", ")))
         );
+
+        DynamicResources.server(
+            Identifier.withDefaultNamespace("tags/block/mineable/axe.json"), """
+                {
+                  "replace": false,
+                  "values": [
+                    "%s"
+                  ]
+                }
+                """.formatted(Stream.concat(
+                    CUSTOM_CHESTS
+                        .stream()
+                        .map(StoragerChestStuff::common),
+                    Stream.concat(
+                    CUSTOM_BARRELS
+                        .stream()
+                        .map(StoragerBarrelStuff::common),
+//                        CUSTOM_MINI_BARRELS
+//                            .stream()
+//                            .map(StoragerBarrelStuff::common)
+                        Stream.of()
+                    )
+                )
+                .map(i -> "\"%s\"".formatted(i.cfg.id()))
+                .collect(Collectors.joining(", ")))
+        );
     }
 
     private static StoragerChestStuff registerChest(
