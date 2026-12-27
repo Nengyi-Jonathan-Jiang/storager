@@ -14,20 +14,20 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
+@SuppressWarnings("NullableProblems")
 public class CustomChestBlock extends ChestBlock {
     private final DoubleBlockCombiner.Combiner<ChestBlockEntity, Optional<MenuProvider>>
         menuProviderCombiner;
 
     public CustomChestBlock(
-        AtomicReference<BlockEntityType<CustomChestBlockEntity>> chestBlockEntity,
+        StoragerBlockConfig cfg,
         ResourceKeys ids,
-        StoragerBlockConfig cfg
+        Supplier<BlockEntityType<CustomChestBlockEntity>> chestBlockEntity
     ) {
         super(
             chestBlockEntity::get,
@@ -48,15 +48,15 @@ public class CustomChestBlock extends ChestBlock {
     }
 
     @Override
-    public @NonNull BlockEntity newBlockEntity(@NonNull BlockPos pos, @NonNull BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return blockEntityType.get().create(pos, state);
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(
-        @NonNull BlockState state,
-        @NonNull Level level,
-        @NonNull BlockPos pos
+    protected MenuProvider getMenuProvider(
+        BlockState state,
+        Level level,
+        BlockPos pos
     ) {
         // Use vanilla menu provider to handle locked chests etc. shenanigans
         MenuProvider vanillaMenuProvider = super.getMenuProvider(state, level, pos);

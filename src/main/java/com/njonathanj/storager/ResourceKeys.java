@@ -12,6 +12,7 @@ public record ResourceKeys(
     ResourceKey<Item> item,
     ResourceKey<BlockEntityType<?>> blockEntity
 ) {
+    @SuppressWarnings("NullableProblems")
     public static ResourceKeys create(Identifier id) {
         return new ResourceKeys(
             ResourceKey.create(Registries.BLOCK, id),

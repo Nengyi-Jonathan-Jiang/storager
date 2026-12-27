@@ -5,7 +5,6 @@ import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
 import com.njonathanj.storager.block.entity.CustomBarrelBlockEntity;
 import com.njonathanj.storager.block.entity.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -13,19 +12,19 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
+@SuppressWarnings("NullableProblems")
 public class CustomBarrelBlock extends BarrelBlock {
-    private final AtomicReference<BlockEntityType<CustomBarrelBlockEntity>> barrelBlockEntity;
+    private final Supplier<BlockEntityType<CustomBarrelBlockEntity>> barrelBlockEntity;
     private final StoragerBlockConfig cfg;
 
     public CustomBarrelBlock(
-        AtomicReference<BlockEntityType<CustomBarrelBlockEntity>> barrelBlockEntity,
+        StoragerBlockConfig cfg,
         ResourceKeys ids,
-        StoragerBlockConfig cfg
+        Supplier<BlockEntityType<CustomBarrelBlockEntity>> barrelBlockEntity
     ) {
         super(Properties
             .of()
@@ -41,10 +40,10 @@ public class CustomBarrelBlock extends BarrelBlock {
     }
 
     @Override
-    protected @Nullable MenuProvider getMenuProvider(
-        @NonNull BlockState state,
-        @NonNull Level level,
-        @NonNull BlockPos pos
+    protected MenuProvider getMenuProvider(
+        BlockState state,
+        Level level,
+        BlockPos pos
     ) {
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (!(blockEntity instanceof CustomBarrelBlockEntity container)) return null;
@@ -53,7 +52,7 @@ public class CustomBarrelBlock extends BarrelBlock {
     }
 
     @Override
-    public @NonNull BlockEntity newBlockEntity(@NonNull BlockPos pos, @NonNull BlockState state) {
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return barrelBlockEntity.get().create(pos, state);
     }
 }

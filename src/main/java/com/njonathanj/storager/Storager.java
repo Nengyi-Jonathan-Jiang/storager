@@ -11,7 +11,7 @@ import java.util.Arrays;
 
 public class Storager implements ModInitializer {
     public static final String MOD_ID = "storager";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final Logger LOGGER = LoggerFactory.getLogger("Storager");
 
     /// Creates an identifier in our mod's namespace
     public static Identifier id(String path) {

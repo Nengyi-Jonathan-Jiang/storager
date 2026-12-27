@@ -20,9 +20,9 @@ import java.util.stream.Stream;
 
 import static net.minecraft.server.packs.repository.Pack.*;
 
+@SuppressWarnings("NullableProblems")
 public class DynamicResources extends AbstractPackMetadataResources
     implements PackResources, RepositorySource {
-
 
     private static final Map<String, Map<String, Map<String, IoSupplier<InputStream>>>>
         clientResources = new HashMap<>(), serverResources = new HashMap<>();
@@ -64,6 +64,10 @@ public class DynamicResources extends AbstractPackMetadataResources
         Storager.LOGGER.debug("Added dynamic server resource {}\n{}", location, contents);
     }
 
+    private static Map<String, Map<String, Map<String, IoSupplier<InputStream>>>> resourcesForType(
+        PackType type
+    ) {return type == PackType.SERVER_DATA ? serverResources : clientResources;}
+
     public static final DynamicResources INSTANCE = new DynamicResources();
 
     private DynamicResources() {
@@ -74,10 +78,6 @@ public class DynamicResources extends AbstractPackMetadataResources
             Optional.empty()
         ));
     }
-
-    private static Map<String, Map<String, Map<String, IoSupplier<InputStream>>>> resourcesForType(
-        PackType type
-    ) { return type == PackType.SERVER_DATA ? serverResources : clientResources; }
 
     @Override // PackResources
     public Set<String> getNamespaces(PackType type) {
@@ -126,7 +126,7 @@ public class DynamicResources extends AbstractPackMetadataResources
     }
 
     @Override // PackResources
-    public void close() { }
+    public void close() {}
 
     @Override // RepositorySource
     public void loadPacks(Consumer<Pack> consumer) {

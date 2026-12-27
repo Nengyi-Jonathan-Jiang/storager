@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 
 public class ExtendedMenuTypes {
-    private final static @NotNull MenuType<ChestMenu>[] MENUS = createMenus();
+    private final static MenuType<ChestMenu>[] MENUS = createMenus();
     public static final int ROWS_PER_PAGE = 6;
     private static final int MAX_DOUBLE_CHEST_PAGES = 9;
     public static final int MAX_NUM_ROWS = MAX_DOUBLE_CHEST_PAGES * ROWS_PER_PAGE;
@@ -39,7 +39,7 @@ public class ExtendedMenuTypes {
     }
 
     @SuppressWarnings("unchecked")
-    private static MenuType<ChestMenu> @NonNull [] createMenus() {
+    private static MenuType<ChestMenu> [] createMenus() {
         MenuType<ChestMenu>[] res = (new MenuType[MAX_NUM_ROWS]);
 
         // Why reinvent the wheel?

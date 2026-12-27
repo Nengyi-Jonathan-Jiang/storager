@@ -11,6 +11,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.entity.LidBlockEntity;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -36,8 +37,8 @@ public class StoragerClient implements ClientModInitializer {
         DynamicResources.client(Storager.id("lang/en_us.json"), lang_en_us_json);
     }
 
-    private void handleChest(StoragerCommon.StoragerChestStuff chest) {
-        StoragerBlockConfig cfg = chest.common().cfg();
+    private void handleChest(StoragerCommon.StoragerCommonStuff<?, ? extends LidBlockEntity> chest) {
+        StoragerBlockConfig cfg = chest.cfg();
         Identifier id = cfg.id();
 
         BlockEntityRenderers.register(
@@ -79,8 +80,8 @@ public class StoragerClient implements ClientModInitializer {
         });
     }
 
-    private void handleBarrel(StoragerCommon.StoragerBarrelStuff barrel) {
-        StoragerBlockConfig cfg = barrel.common().cfg();
+    private void handleBarrel(StoragerCommon.StoragerCommonStuff<?, ?> barrel) {
+        StoragerBlockConfig cfg = barrel.cfg();
         Identifier id = cfg.id();
 
         DynamicResources.client(
