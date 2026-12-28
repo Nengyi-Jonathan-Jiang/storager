@@ -5,19 +5,27 @@ import com.njonathanj.storager.StoragerConfig.StoragerBlockConfig;
 import com.njonathanj.storager.block.entity.CustomBarrelBlockEntity;
 import com.njonathanj.storager.block.entity.ExtendedMenuProvider;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 @SuppressWarnings("NullableProblems")
-public class CustomBarrelBlock extends BarrelBlock {
+public class CustomBarrelBlock extends BarrelBlock implements CustomStoragerBlock {
     private final Supplier<BlockEntityType<CustomBarrelBlockEntity>> barrelBlockEntity;
     private final StoragerBlockConfig cfg;
 
@@ -40,15 +48,23 @@ public class CustomBarrelBlock extends BarrelBlock {
     }
 
     @Override
+    public StoragerBlockConfig cfg() {
+        return cfg;
+    }
+
+    @Override
+    public MenuProvider getDefaultMenuProvider(BlockEntity e) {
+        if (!(e instanceof CustomBarrelBlockEntity container)) return null;
+        return new ExtendedMenuProvider(container, cfg.containerTranslationKey());
+    }
+
+    @Override
     protected MenuProvider getMenuProvider(
         BlockState state,
         Level level,
         BlockPos pos
     ) {
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        if (!(blockEntity instanceof CustomBarrelBlockEntity container)) return null;
-
-        return new ExtendedMenuProvider(container, cfg.containerTranslationKey());
+        return getDefaultMenuProvider(level.getBlockEntity(pos));
     }
 
     @Override

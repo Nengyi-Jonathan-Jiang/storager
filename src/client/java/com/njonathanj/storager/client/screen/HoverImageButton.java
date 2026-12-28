@@ -1,11 +1,13 @@
 package com.njonathanj.storager.client.screen;
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.NonNull;
 
 public class HoverImageButton extends Button {
     protected final WidgetSprites sprites;
@@ -38,5 +40,10 @@ public class HoverImageButton extends Button {
             this.width,
             this.height
         );
+    }
+
+    @Override
+    protected void handleCursor(@NonNull GuiGraphicsExtractor graphics) {
+        if (this.isHovered() && this.isActive()) graphics.requestCursor(CursorTypes.POINTING_HAND);
     }
 }

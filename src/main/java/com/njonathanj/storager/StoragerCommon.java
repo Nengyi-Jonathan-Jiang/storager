@@ -41,18 +41,18 @@ public final class StoragerCommon {
         BlockEntityType<BE> blockEntity
     ) {}
 
-    public static final List<StoragerCommonStuff<ChestBlock, CustomChestBlockEntity>> CUSTOM_CHESTS
+    public static final List<StoragerCommonStuff<CustomChestBlock, CustomChestBlockEntity>> CUSTOM_CHESTS
         = new ArrayList<>();
-    public static final List<StoragerCommonStuff<BarrelBlock, CustomBarrelBlockEntity>>
+    public static final List<StoragerCommonStuff<CustomBarrelBlock, CustomBarrelBlockEntity>>
         CUSTOM_BARRELS = new ArrayList<>();
-    public static final List<StoragerCommonStuff<BarrelBlock, CustomBarrelBlockEntity>>
+    public static final List<StoragerCommonStuff<CustomBarrelBlock, CustomBarrelBlockEntity>>
         CUSTOM_MINI_BARRELS = new ArrayList<>();
 
     public static void registerAll(StoragerBlockConfig[] blocks) {
         for (StoragerBlockConfig cfg : blocks) {
             switch (cfg.type()) {
-                case CHEST -> CUSTOM_CHESTS.add(registerChest(cfg));
-                case BARREL -> CUSTOM_BARRELS.add(registerBarrel(cfg));
+                case CHEST -> CUSTOM_CHESTS.add(register(cfg, CustomChestBlock::new, CustomChestBlockEntity::new));
+                case BARREL -> CUSTOM_BARRELS.add(register(cfg, CustomBarrelBlock::new, CustomBarrelBlockEntity::new));
                 case MINI_BARREL -> {}
             }
         }
@@ -130,55 +130,42 @@ public final class StoragerCommon {
     }
 
     private interface CustomStorageBlockConstructor<B extends Block, BE extends BlockEntity> {
-        B create(
+        B call(
             StoragerBlockConfig cfg,
             ResourceKeys keys,
             Supplier<BlockEntityType<BE>> blockEntityType
         );
     }
 
-    private interface CustomStorageBlockEntityConstructor<BE extends BlockEntity> {
-        BE create(
-            StoragerBlockConfig cfg,
+    private interface CustomStorageBlockEntityConstructor<B extends Block, BE extends BlockEntity> {
+        BE call(
+            B block,
             BlockEntityType<BE> blockEntityType,
             BlockPos pos,
             BlockState state
         );
     }
 
-    private static StoragerCommonStuff<ChestBlock, CustomChestBlockEntity> registerChest(
-        StoragerBlockConfig cfg
-    ) {
-        return registerCommon(cfg, CustomChestBlock::new, CustomChestBlockEntity::new);
-    }
-
-    private static StoragerCommonStuff<BarrelBlock, CustomBarrelBlockEntity> registerBarrel(
-        StoragerBlockConfig cfg
-    ) {
-        return registerCommon(cfg, CustomBarrelBlock::new, CustomBarrelBlockEntity::new);
-    }
-
-
-    private static <B extends Block, BE extends BlockEntity> StoragerCommonStuff<B, BE> registerCommon(
+    private static <B extends Block, BE extends BlockEntity> StoragerCommonStuff<B, BE> register(
         StoragerBlockConfig cfg,
-        CustomStorageBlockConstructor<B, BE> a,
-        CustomStorageBlockEntityConstructor<BE> b
+        CustomStorageBlockConstructor<B, BE> blockConstructor,
+        CustomStorageBlockEntityConstructor<B, BE> blockEntityConstructor
     ) {
         Identifier id = cfg.id();
         ResourceKeys keys = ResourceKeys.create(id);
 
         AtomicReference<BlockEntityType<BE>> blockEntityRef = new AtomicReference<>();
-        B block = a.create(cfg, keys, blockEntityRef::get);
+        B block = blockConstructor.call(cfg, keys, blockEntityRef::get);
         BlockItem item = new BlockItem(block, new Item.Properties().setId(keys.item()));
-        blockEntityRef.set(new BlockEntityType<>(
-            (pos, state) -> b.create(
-                cfg,
+        BlockEntityType<BE> blockEntity;
+        blockEntityRef.set(blockEntity = new BlockEntityType<>(
+            (pos, state) -> blockEntityConstructor.call(
+                block,
                 blockEntityRef.get(),
                 pos,
                 state
             ), Set.of(block)
         ));
-        BlockEntityType<BE> blockEntity = blockEntityRef.get();
 
         Registry.register(BuiltInRegistries.BLOCK, keys.block(), block);
         Registry.register(BuiltInRegistries.ITEM, keys.item(), item);
