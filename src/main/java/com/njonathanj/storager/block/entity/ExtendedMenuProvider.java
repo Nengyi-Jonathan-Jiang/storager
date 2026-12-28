@@ -22,7 +22,7 @@ public final class ExtendedMenuProvider implements MenuProvider {
     ) {
         this.container = container;
         this.displayName = () -> {
-            if (container.hasCustomName()) return container.getDisplayName();
+            if (container.hasCustomName()) return container.getCustomName();
             return Component.translatable(defaultNameTranslationKey);
         };
     }
@@ -34,8 +34,8 @@ public final class ExtendedMenuProvider implements MenuProvider {
     ) {
         this.container = new CompoundContainer(container1, container2);
         this.displayName = () -> {
-            if (container1.hasCustomName()) return container1.getDisplayName();
-            if (container2.hasCustomName()) return container2.getDisplayName();
+            if (container1.hasCustomName()) return container1.getCustomName();
+            if (container2.hasCustomName()) return container2.getCustomName();
             return Component.translatable(defaultNameTranslationKey);
         };
     }
